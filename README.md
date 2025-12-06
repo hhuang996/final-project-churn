@@ -1,54 +1,83 @@
-# Credit Card Fraud Detection Example
+# Customer Churn Prediction
 
-This repository is an example template that demonstrates how to structure a machine learning project for reproducibility. It includes a minimal end-to-end workflow for detecting credit card fraud using scikit‑learn.
+This repository contains my final project for the Customer Churn Prediction assignment.
+The goal is to build a reproducible, production-style machine learning pipeline that loads data, cleans it, performs feature engineering, trains multiple models, evaluates them, and generates submission files—all controlled through a single entry point (main.py).
+
+This project demonstrates software-engineering-quality organization using modular Python packages in src/.
+
 
 ## Purpose
 
-The layout of this project mirrors the recommended directory organization shown in the assignment instructions. It can be used as a starting point for your own work or as a reference when showcasing your skills to potential employers. All code is well documented and grouped by task so you can easily build upon it.
+The objective of the project is to predict whether a customer will churn based on demographic information, service usage patterns, subscription details, and account behavior.
+
 
 ## Project layout
 
 ```
 .
-├── main.py                 # Entry point that runs the entire pipeline
-├── requirements.txt        # Python dependencies
+├── main.py                           # Entry point running the entire ML pipeline
+├── requirements.txt                  # Python dependencies
+
 ├── data/
-│   ├── processed/          # Created after running the pipeline
-│   └── raw/
-│       └── card_transdata.csv
+│   ├── processed/                    # Cleaned outputs + submission CSV files
+│   │   ├── submission_baseline.csv
+│   │   ├── submission_decision_tree.csv
+│   │   ├── submission_knn.csv
+│   │   └── submission_knn_k21.csv
+│   └── raw/                          # Original datasets
+│       ├── train.csv
+│       └── test.csv
+
 ├── notebooks/
-│   └── credit_card_fraud_analysis.ipynb
+│   └── customer_churn_analysis.ipynb # Prototyping + exploratory analysis only
+
 └── src/
     ├── data/
-    │   ├── load_data.py
-    │   ├── preprocess.py
-    │   └── split_data.py
-    ├── features/
-    │   └── build_features.py
+    │   ├── load_data.py              # Load raw CSVs
+    │   ├── preprocess.py             # Full cleaning and feature engineering
+    │   └── split_data.py             # Train/validation/test splitting
+
+    ├── features/                     # (Future expansion — custom feature builders)
+    │   └── (empty)
+
     ├── models/
-    │   ├── train_model.py
-    │   ├── dumb_model.py
-    │   └── knn_model.py
-    ├── utils/
-    │   └── helper_functions.py
+    │   ├── baseline_model.py         # Simple weighted baseline model
+    │   ├── knn_model.py              # k-NN training and prediction
+    │   ├── decision_tree_model.py    # Decision tree model training
+    │   └── train_model.py            # Shared model utilities
+
+    ├── utils/                        # (Optional helper functions)
+    │   └── (empty)
+
     └── visualization/
-        ├── eda.py
-        └── performance.py
+        ├── eda.py                    # EDA plots (distributions, correlations)
+        └── performance.py            # ROC curves, confusion matrices, metrics
 ```
 
-`main.py` imports the modules inside `src/` and executes them to reproduce the analysis and results. Jupyter notebooks are provided only for prototyping and exploration—they are **not** meant to be the main entry point of the project.
 
-Some directories such as `data/external/`, `src/utils/` and `tests/` may be empty, but the folder structure is provided to illustrate how a complete project should look.
+`main.py` imports all required components from `src/` and executes the end-to-end ML workflow.
+Notebooks are used only for experimentation and are not the main execution entry point.
+
 
 ## Running the example
 
-Install the dependencies and run the pipeline. You should use the versions of the dependencies as specified by the requirements file:
+Install dependencies and run the full pipeline:
+    pip install -r requirements.txt
+    python main.py
 
-```bash
-conda create -n credit_fraud --file requirements.txt
-conda activate credit_fraud
-python main.py
-```
+This will:
+- Load raw training data
+- Clean and engineer features
+- Generate EDA visualizations
+- Split the data into train, validation, and test sets
+- Train the Baseline, k-NN, and Decision Tree models
+- Evaluate all models with ROC curves and confusion matrices
+- Generate submission files inside `data/processed/`
 
-This will load the dataset, perform basic feature engineering, train a simple model and produce visualizations similar to those in the notebook.
-The cleaned data will be written to `data/processed/` and all plots will be displayed interactively.
+All plots will appear interactively when the script runs.
+
+
+## Notes
+The project is structured to mimic real production ML workflows.
+- All results, metrics, and submission outputs come from running main.py.
+- Additional models (Random Forest, XGBoost, etc.) could be added easily under src/models/.

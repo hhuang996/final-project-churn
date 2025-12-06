@@ -1,53 +1,54 @@
-import pandas as pd
-import seaborn as sns
 import matplotlib.pyplot as plt
-from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score
+import seaborn as sns
+from sklearn.metrics import confusion_matrix, roc_curve, roc_auc_score
 
 
-def plot_confusion_matrices(y_test, y_pred_baseline, y_pred_knn) -> None:
-    """Plot confusion matrices for both models."""
-    conf_baseline = confusion_matrix(y_test, y_pred_baseline)
-    conf_knn = confusion_matrix(y_test, y_pred_knn)
+def plot_confusion_matrices(y_true, preds_dict):
+    """Plot confusion matrices for multiple models."""
+    n = len(preds_dict)
+    cols = 3
+    rows = (n + cols - 1) // cols
 
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
-    sns.heatmap(conf_baseline, annot=True, fmt='d', cmap='Reds', ax=axes[0])
-    axes[0].set_title('Never Fraud')
-    sns.heatmap(conf_knn, annot=True, fmt='d', cmap='Blues', ax=axes[1])
-    axes[1].set_title('3-NN')
+    plt.figure(figsize=(6 * cols, 4 * rows))
+
+    for i, (name, preds) in enumerate(preds_dict.items(), 1):
+        cm = confusion_matrix(y_true, preds)
+        plt.subplot(rows, cols, i)
+        sns.heatmap(cm, annot=True, fmt="d", cmap="Blues")
+        plt.title(name)
+        plt.xlabel("Predicted")
+        plt.ylabel("Actual")
+
     plt.tight_layout()
     plt.show()
 
 
-def plot_performance_comparison(y_test, y_pred_baseline, y_pred_knn) -> None:
-    """Create a bar chart comparing model metrics."""
-    metrics = ['Accuracy', 'Precision', 'Recall', 'F1 Score']
-    baseline_scores = [
-        accuracy_score(y_test, y_pred_baseline),
-        precision_score(y_test, y_pred_baseline, zero_division=0),
-        recall_score(y_test, y_pred_baseline),
-        f1_score(y_test, y_pred_baseline)
-    ]
-    knn_scores = [
-        accuracy_score(y_test, y_pred_knn),
-        precision_score(y_test, y_pred_knn),
-        recall_score(y_test, y_pred_knn),
-        f1_score(y_test, y_pred_knn)
-    ]
-    df = pd.DataFrame({'Metric': metrics, 'k-NN': knn_scores, 'Never Fraud': baseline_scores})
-    df.plot(x='Metric', kind='bar', figsize=(8, 5))
-    plt.ylim(0, 1)
-    plt.title('Model Performance Comparison')
+def plot_performance_comparison(metrics_dict):
+    """Plot bar chart comparing model metrics."""
+    import pandas as pd
+
+    df = pd.DataFrame(metrics_dict).T  # rows = models
+    df.plot(kind="bar", figsize=(10, 6))
+    plt.title("Model Performance Comparison")
+    plt.xticks(rotation=0)
     plt.tight_layout()
     plt.show()
 
 
-if __name__ == "__main__":
-    from src.data.load_data import load_dataset
-    from src.data.preprocess import clean_dataset
-    from src.models.train_model import train_models
+def plot_roc_curves(y_true, proba_dict):
+    """Plot ROC curves for multiple models."""
+    plt.figure(figsize=(7, 6))
 
-    raw = load_dataset("data/raw/card_transdata.csv")
-    clean = clean_dataset(raw)
-    y_test, baseline, knn = train_models(clean)
-    plot_confusion_matrices(y_test, baseline, knn)
-    plot_performance_comparison(y_test, baseline, knn)
+    for name, proba in proba_dict.items():
+        fpr, tpr, _ = roc_curve(y_true, proba)
+        auc = roc_auc_score(y_true, proba)
+        plt.plot(fpr, tpr, label=f"{name} (AUC={auc:.3f})", linewidth=2)
+
+    plt.plot([0, 1], [0, 1], "k--")
+    plt.xlabel("False Positive Rate")
+    plt.ylabel("True Positive Rate")
+    plt.title("ROC Curves")
+    plt.legend()
+    plt.grid(True)
+    plt.tight_layout()
+    plt.show()
